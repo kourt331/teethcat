@@ -84,7 +84,7 @@ const load=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}}, save=
 const touch=matchMedia('(pointer:coarse)').matches;
 let W=320,H=200,calm=load('cav-calm',matchMedia('(prefers-reduced-motion:reduce)').matches?'1':'0')==='1', muted=load('cav-mute','0')==='1';
 // 난이도: hp 하트, sp 적 속도, more 적 수, sc 점수 배수
-const DIF=[{id:'-easy',n:'순한맛',hp:8,sp:.8,more:-1,sc:1},{id:'',n:'보통',hp:6,sp:1,more:0,sc:1},{id:'-hot',n:'매운맛',hp:4,sp:1.35,more:3,sc:2}];
+const DIF=[{id:'-easy',n:'순한맛',hp:8,sp:.72,more:-2,sc:1},{id:'',n:'보통',hp:6,sp:.9,more:-1,sc:1},{id:'-hot',n:'매운맛',hp:4,sp:1.35,more:3,sc:2}];
 let volM=clamp(+load('cav-vm',100)||0,0,100),volF=clamp(+load('cav-vf',100)||0,0,100);
 const setVol=()=>{if(ac){mus.gain.value=.8*(volM/100)**1.5;fx.gain.value=.6*(volF/100)**1.5}};
 let shk=clamp(+load('cav-shake',calm?20:100)||0,0,300); // 화면 흔들림 %
@@ -248,7 +248,7 @@ function step(s,t,per){
   const st=state==='play'?stage():0,bar=(s>>4)%8,i=s%16,i32=(s+st*8)%32,ci=ST[st].ch[(s>>4)%4],ch=CH[ci],tr=state==='play'?(level>>1)%5:0,q=per/4,hot=combo>9||fever>0||!!boss;
   if(state==='title'){lobby(s,t,per);return}
   if(state==='over'){if(i%8===0)stab(t,ch,-5,per*1.8);if(i===4||i===12)clap(t,.25);return}
-  const brk=bar===6,bld=bar===7;
+  const brk=bar===6,bld=bar===7;if((brk||bld)&&i%4===0)kick(t); // 쿵은 언제나 정박마다
   if(bld){ // 빌드업
     if(i===0)noise(t,per*4,.28,'bandpass',300,mus,9000);
     if(i<8?i%2===0:true)clap(t,.2+i*.022);
@@ -271,8 +271,8 @@ function step(s,t,per){
 // 스테이지별 리듬: 1 투스텝, 2 게임보이 개버, 3 저지 클럽, 4 드럼앤베이스
 const GR={1:{k:[0,10],c:[4,12],s:[0,5,11],b:[0,7,10],h:[2,3,6,10,11,14]},2:{k:[0,4,8,12,14],c:[4,12],s:[0,8],b:[2,6,10,14],h:[2,6,10,14]},3:{k:[0,4,8,11,14],c:[4,12],s:[0,3,6,11],b:[0,8,11],h:[2,5,7,10,13,15]},4:{k:[0,10],c:[4,12],s:[0],b:[0,6,10],h:[0,2,3,4,6,7,8,10,12,14,15]}};
 function groove(st,i,bar,i32,ci,ch,tr,t,q,hot){
-  const G=GR[st],lag=st===1&&i%2?q*.3:0;t+=lag;
-  if(G.k.includes(i))kick(t);if(G.c.includes(i))clap(t);
+  const G=GR[st],lag=st===1&&i%2?q*.15:0;t+=lag;
+  if(i%4===0||G.k.includes(i))kick(t);if(G.c.includes(i))clap(t);
   if(st===4&&(i===7||i===9))clap(t,.18);
   if(G.h.includes(i))noise(t,i%4===2?.06:.03,i%4===2?.28:.14,'highpass',8800,mus);
   if(G.s.includes(i))stab(t,ch,tr,st===4?q*9:q*2);
@@ -296,7 +296,7 @@ function sfx(k,n=0){
 // ---------- 박자 시계 ----------
 let stepN=0,nextT=0,queue=[],beatT=0,per=.4,beat=0,stepped=0;
 const now=()=>performance.now()/1000;
-const bpm=()=>state==='over'?96:state==='title'?124:Math.min(190,138+level*5)+(fever>0?16:0)+(mod?.id==='fast'?24:0)+(rule('fast')&&state==='play'?24:0);
+const bpm=()=>state==='over'?96:state==='title'?124:Math.min(150,120+6*(mode?Math.max(0,rushN-1)>>1:level>>2))+(rule('fast')?24:0); // 스테이지 안에서는 절대 안 변함
 function resetClock(z){if(z){stepN=0;beat=0}queue=[];nextT=now()+.06;beatT=nextT}
 function clock(){
   const n=now();
@@ -315,7 +315,7 @@ let P,E=[],shots=[],candies=[],parts=[],pops=[],trail=[],rings=[],shake=0,freeze
 const MODS=[
  {id:'clone',n:'분신술냥',d:'나 말고 나'},{id:'big',n:'왕대가리 모드',d:'다들 좀 부었음'},{id:'flip',n:'세상 뒤집힘',d:'조작은 그대로'},
  {id:'rain',n:'칫솔비 주의보',d:'우산 없음'},{id:'pop',n:'팝업 폭탄',d:'닫기 버튼은 몸통박치기'},{id:'ice',n:'바닥에 시럽 쏟음',d:'미끄덩'},
- {id:'fast',n:'1.2배속',d:'숨 쉬지 마'},{id:'candy',n:'사탕 폭우',d:'무료임 진짜임'}];
+ {id:'candy',n:'사탕 폭우',d:'무료임 진짜임'}];
 const YAY=['아삭!','당!!','와작','냥!','꺄','ㅋㅋㅋㅋ','쩐다','달다!','뿅','우다다','♥','!!!!'];
 const POPT=['치과 예약됨','양치 하셨나요?','충치 3개 발견','스케일링 할인','무설탕 추천','치실 쓰세요'];
 const TICK='당 충전 중 ♥ 양치는 내일부터 ♥ 냥냥냥냥 ♥ 사탕은 과일이다 ♥ 이 게임은 치과와 무관합니다 ♥ 더 빠르게 더 달게 ♥ ';
@@ -553,7 +553,7 @@ function hurt(e,d=1){
     if(mode)offer()}
 }
 let popping=false;
-const win=()=>Math.min(.115,per*.27); // 정박 판정 폭(앞뒤 각각)
+const win=()=>Math.min(.14,per*.28); // 정박 판정 폭(앞뒤 각각)
 function dash(x,y){ // x,y: 상하좌우 단위 방향
   if(state!=='play'||hold>0)return;
   if(P.tired>0&&fever<=0){P.tired=Math.max(P.tired,.3);return} // 지쳤을 때 연타하면 계속 지쳐 있음
