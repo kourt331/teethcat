@@ -452,7 +452,7 @@ function update(dt){
   const [ix,iy]=dir(),sp=fever>0?125:P.tired>0?60:92;
   if(ix||iy){P.dx=ix;P.dy=iy;if(Math.abs(ix)>.2)P.face=Math.sign(ix)}
   if(P.dash>0){
-    P.dash-=dt;const v=P.perf?390:330;P.vx=P.dx*v;P.vy=P.dy*v;
+    P.dash-=dt;const v=P.perf?310:260;P.vx=P.dx*v;P.vy=P.dy*v;
     for(const [x,y] of bodies())trail.push({x,y,t:.25,c:pick(P.perf?[LIME,CYAN]:['#ffffff','#ff9ad5']),f:P.face});
     if(P.dash<=0){P.vx*=.2;P.vy*=.2;if(P.perf&&P.streak>1)for(const [x,y] of bodies())wave(x,y,34)}
   }else{const k=mod?.id==='ice'?2.2:16,m=Math.min(1,k*dt);P.vx+=(ix*sp-P.vx)*m;P.vy+=(iy*sp-P.vy)*m;if(fever>0&&R()<.5)trail.push({x:P.x,y:P.y,t:.3,c:pick(POP),f:P.face})}
