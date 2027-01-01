@@ -241,7 +241,6 @@ function sfx(k,n=0){
   if(k==='perf'){osc('square',mt(ch[0]+24),t,.1,env(t,.16,.1,fx));osc('square',mt(ch[2]+24),t+.05,.16,env(t+.05,.16,.16,fx))}
   if(k==='off')osc('square',230,t,.16,env(t,.22,.16,fx),90)
   if(k==='kill'){const m=ch[n%4]+12+12*(n>>2&1);osc('sawtooth',mt(m+12),t,.13,env(t,.2,.13,fx),mt(m-12));noise(t,.06,.25,'highpass',2500,fx)}
-  if(k==='candy')osc('sine',mt(ch[n%4]+24),t,.09,env(t,.2,.09,fx),mt(ch[n%4]+36));
   if(k==='hit'){osc('sawtooth',500,t,.45,env(t,.6,.45,fx),40);noise(t,.3,.5,'lowpass',2500,fx)}
   if(k==='fever')for(let i=0;i<8;i++)osc('square',mt(ch[i%4]+12+12*(i>>2)),t+i*.045,.12,env(t+i*.045,.18,.12,fx));
 }
@@ -375,7 +374,7 @@ let offs=0,lastMod=null,items=[],unlocked=null;
 const ITEMS=[{id:'soda',n:'탄산 폭발',d:'화면 청소 완료'},{id:'gum',n:'풍선껌 방패',d:'한 대 막아줌'},{id:'mag',n:'사탕 자석',d:'싹 다 내 거'}];
 function take(k){
   got++;
-  sfx('perf');burst(P.x,P.y,14,120);say2(k.n,k.d);
+  burst(P.x,P.y,14,120);say2(k.n,k.d); // 박자 소리와 헷갈리지 않게 효과음 없음
   if(k.id==='soda'){for(const e of E)hurt(e,e.k==='boss'?2:1);shots=[];rings.push({x:P.x,y:P.y,t:0,c:'#ffffff',m:150});shake=3}
   if(k.id==='gum')P.shield=true;
   if(k.id==='mag')P.mag=8;
@@ -480,7 +479,7 @@ function update(dt){
   for(const c of candies){
     c.x=clamp(c.x+c.vx*dt,5,W-5);c.y=clamp(c.y+c.vy*dt,top+5,bot()-5);c.vx*=.93;c.vy*=.93;
     const d=Math.hypot(P.x-c.x,P.y-c.y);if(d<66||P.mag>0){c.vx+=(P.x-c.x)/d*26;c.vy+=(P.y-c.y)/d*26}
-    if(d<17){c.t=0;score+=mult();sfx('candy',time*9|0);if(fever<=0&&++sugar>=need()){fevers++;fever=per*12;sfx('fever');say2('과당 상태','무적. 거대. 다 박아');shake=3;glitch=.15;wave(P.x,P.y,90)}}
+    if(d<17){c.t=0;score+=mult();if(fever<=0&&++sugar>=need()){fevers++;fever=per*12;sfx('fever');say2('과당 상태','무적. 거대. 다 박아');shake=3;glitch=.15;wave(P.x,P.y,90)}}
   }
   if(combo&&(comboT-=dt)<=0)combo=0;
   if(P.hp<=0)over();
